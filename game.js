@@ -103,6 +103,8 @@ function burst(x,y,c,n,sp){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(40,sp|
 function pop(x,y,s,c){texts.push({x,y,s,c,l:.9});}
 function setMsg(m){msg=m;msgT=2;}
 function jump(){if(state!=='play')return;if(P.ground||P.jumps<2){P.vy=-g*820*S;P.jumps++;P.ground=false;beep(P.jumps>1?620:420,.1,'square',.03);}}
+const hold={btn:false,key:false,pad:false};const holding=()=>hold.btn||hold.key||hold.pad;
+function holdSlide(src,on){if(on){hold[src]=true;slide();return;}if(!hold[src])return;hold[src]=false;if(!holding()&&P)P.slide=0;}
 function slide(){if(state!=='play')return;if(P.ground)P.slide=.6;else P.vy=g*950*S;}
 function throwStar(){if(state!=='play'||ammo<=0)return;ammo--;stars.push({x:P.x+14*S,y:P.y-g*30*S,vx:950*S,a:0});beep(900,.06,'triangle',.04);}
 
@@ -150,7 +152,7 @@ function update(dt){
  const sf=g===1?GY:CY;
  if((g===1&&P.y>=sf)||(g===-1&&P.y<=sf)){P.y=sf;P.vy=0;P.ground=true;P.jumps=0;}else P.ground=false;
  P.ra+=dt;while(P.ra>=.05){P.ra-=.05;if(P.rec.length<3000)P.rec.push(Math.round(P.y/H*1000)*g);}
- P.run+=dt*14;P.slide-=dt;inv-=dt;shake*=.9;flash*=.9;msgT-=dt;
+ P.run+=dt*14;P.slide-=dt;if(holding()&&P.ground)P.slide=Math.max(P.slide,.1);inv-=dt;shake*=.9;flash*=.9;msgT-=dt;
  const tr=TR[meta.te||0];if(tr.c&&Math.random()<dt*70){const col=tr.c==='rb'?'hsl('+(t*500%360)+',100%,60%)':tr.c;parts.push({x:P.x-10*S,y:P.y-g*rnd(10,50)*S,vx:-120*S,vy:rnd(-30,30)*S,l:.5,m:.5,c:col,s:rnd(3,6)*S});}
  if(P.ground&&Math.random()<dt*22)parts.push({x:P.x-8*S,y:P.y,vx:-60*S,vy:-g*rnd(10,50)*S,l:.35,m:.35,c:'#ffd9a8',s:3*S});
  fox.x+=(P.x-46*S-fox.x)*Math.min(1,dt*6);fox.y+=(P.y-g*(P.ground?18:48)*S-fox.y)*Math.min(1,dt*5);
@@ -329,7 +331,7 @@ function draw(){
 let pb=[];
 function pad(){try{const gp=(navigator.getGamepads?[...navigator.getGamepads()]:[]).find(Boolean);if(!gp)return;const b=gp.buttons,dn=i=>b[i]&&b[i].pressed,cur=[dn(0)||dn(12),dn(1)||dn(13)||(gp.axes[1]||0)>.6,dn(2)||dn(5)||dn(7),dn(9)];
  if(cur[0]&&!pb[0]){if(state==='play')jump();else if(state==='pause')resume();else if(state==='revive')document.getElementById('go').click();else if(performance.now()-overAt>600)start();}
- if(cur[1]&&!pb[1])slide();if(cur[2]&&!pb[2])throwStar();
+ if(cur[1]&&!pb[1])holdSlide('pad',true);else if(!cur[1]&&pb[1])holdSlide('pad',false);if(cur[2]&&!pb[2])throwStar();
  if(cur[3]&&!pb[3]){if(state==='play')pause();else if(state==='pause')resume();}
  pb=cur;}catch(e){}}
 function loop(ts){requestAnimationFrame(loop);pad();
@@ -340,7 +342,12 @@ function loop(ts){requestAnimationFrame(loop);pad();
 requestAnimationFrame(loop);
 
 cv.addEventListener('pointerdown',e=>{e.preventDefault();jump();});
-for(const [b,f] of [[bs,slide],[bt,throwStar]])b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f();});
+bs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{bs.setPointerCapture(e.pointerId)}catch(x){}holdSlide('btn',true);});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])bs.addEventListener(ev,()=>holdSlide('btn',false));
+bs.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowdown'||k==='s')holdSlide('key',false);});
+addEventListener('blur',()=>{for(const k in hold)holdSlide(k,false);});
+for(const [b,f] of [[bt,throwStar]])b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f();});
 addEventListener('keydown',e=>{
  const k=e.key.toLowerCase();
  if(['arrowup','arrowdown',' '].includes(k))e.preventDefault();
@@ -348,7 +355,7 @@ addEventListener('keydown',e=>{
  if(k==='p'||k==='escape'){if(state==='play')pause();else if(state==='pause')resume();return;}
  if(k==='m'){bm.click();return;}
  if(k===' '||k==='arrowup'||k==='w'){if(state==='play')jump();else if(state==='pause')resume();else if(state==='revive'){if(e.target.tagName!=='BUTTON')document.getElementById('go').click();}else if(e.target.tagName!=='BUTTON'&&performance.now()-overAt>600)start();}
- else if(k==='arrowdown'||k==='s')slide();
+ else if(k==='arrowdown'||k==='s')holdSlide('key',true);
  else if(k==='x'||k==='f'||k==='z'||k==='shift')throwStar();
 });
 document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)pause();});
