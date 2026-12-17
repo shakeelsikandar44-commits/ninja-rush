@@ -300,7 +300,6 @@ function draw(){
  for(const b of bolts){ctx.strokeStyle='#fff6a0';ctx.shadowColor='#fff6a0';ctx.shadowBlur=20;ctx.lineWidth=4*S;ctx.beginPath();let bx=b.x,by=0;ctx.moveTo(bx,by);while(by<b.y){by+=Math.max(14*S,(b.y-by)/4);bx=by<b.y?b.x+rnd(-16,16)*S:b.x;ctx.lineTo(bx,by);}ctx.stroke();ctx.shadowBlur=0;}
  for(const f of fb){if(f.bl){ctx.save();ctx.translate(f.x,f.y);ctx.rotate(t*18);ctx.shadowColor='#35e0c4';ctx.shadowBlur=18;ctx.fillStyle='#7dfff0';ctx.strokeStyle='#ffffff';ctx.lineWidth=2*S;ctx.beginPath();for(let i=0;i<8;i++){const rr=i%2?5*S:16*S,a=i*Math.PI/4;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();continue;}ctx.shadowColor='#ff7a3c';ctx.shadowBlur=18;ctx.fillStyle='#ff4a1c';ctx.beginPath();ctx.arc(f.x,f.y,13*S,0,6.3);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffffff';ctx.lineWidth=2*S;ctx.stroke();ctx.fillStyle='#ffe14d';ctx.beginPath();ctx.arc(f.x,f.y,6*S,0,6.3);ctx.fill();}
  for(const s of stars){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);ctx.fillStyle='#e8f1ff';ctx.beginPath();for(let i=0;i<8;i++){const rr=i%2?3*S:10*S,a=i*Math.PI/4;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.closePath();ctx.strokeStyle='#02040a';ctx.lineWidth=3*S;ctx.stroke();ctx.fill();ctx.restore();}
- ghostDraw();
  if(P.star>0){ctx.save();ctx.shadowColor='hsl('+(t*600%360)+',100%,60%)';ctx.shadowBlur=30;}
  if(!(inv>0&&Math.floor(t*16)%2===0))ninja();
  if(P.star>0)ctx.restore();
