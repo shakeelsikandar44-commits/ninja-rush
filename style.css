@@ -1,7 +1,7 @@
-:root{--bg:#2a1450;--ink:#fff4e6;--mute:#d9c3e8;--hot:#ff5a3c;--gold:#ffc43d;--teal:#35e0c4;--card:rgba(32,14,56,.92);
+:root{--bg:#0a1230;--ink:#fff4e6;--mute:#d9c3e8;--hot:#ff5a3c;--gold:#ffc43d;--teal:#35e0c4;--card:rgba(10,20,44,.93);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d0e3a;--card:rgba(24,10,44,.94)}}
-:root[data-theme="dark"]{--bg:#1d0e3a;--card:rgba(24,10,44,.94)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050b17;--card:rgba(6,13,30,.95)}}
+:root[data-theme="dark"]{--bg:#050b17;--card:rgba(6,13,30,.95)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 #stage{position:relative;height:100%;width:100%}
@@ -38,3 +38,10 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 #ms{margin:6px 0}
 .card input{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:2px solid var(--gold);background:rgba(255,255,255,.1);color:var(--ink)}
 #ev{background:var(--hot);color:#fff;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;margin:8px 0 0}
+
+/* responsive: lamba menu upar se na kate */
+#ov{align-items:flex-start;overscroll-behavior:contain}
+.card{margin:auto}
+.skin .sm{margin:0 3px}
+@media (max-width:480px){#ov{padding:8px}.card{padding:14px 12px}.card ul{font-size:13px;line-height:1.55}button{font-size:22px;padding:8px 22px}.sm{font-size:15px;padding:6px 10px;margin:0 3px}#sn{min-width:150px}#sts{grid-template-columns:repeat(2,1fr)!important}.card input{max-width:100%}}
+@media (max-height:500px){.card{max-width:640px;padding:12px 16px}h1{font-size:40px}.card ul{font-size:12px;line-height:1.45;margin:6px 0}.act{width:66px;height:66px;font-size:17px}#bs{right:90px}}
